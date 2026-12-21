@@ -1,33 +1,24 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Yash Pandey — Full-stack Developer",
+  title: "Yash Pandey — Founding Engineer at QwikBuild",
   description:
-    "A software developer who loves building things and seeing them come to life. Full-stack / platform engineer based in Bengaluru, currently Product Engineer at SnowmountainAI.",
+    "Yash Pandey, Founding Engineer at QwikBuild (Snowmountain AI), based in Bengaluru. I architect features, instruct AI agents to write code and verify it by naked eyes.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${ibmPlexMono.variable} h-full scroll-smooth antialiased motion-reduce:scroll-auto`}
-    >
-      <body className="min-h-full bg-background font-mono text-foreground selection:bg-sage-dim selection:text-background">
+    <html lang="en" className={instrumentSans.variable}>
+      <body>
         {children}
         <Analytics />
       </body>

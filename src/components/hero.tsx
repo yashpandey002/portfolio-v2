@@ -1,58 +1,76 @@
-import { PitchSvg } from "./pitch-svg";
+import Image from "next/image";
+import { Fragment } from "react";
+
+const LINES = [
+  "I architect features, instruct AI agents",
+  "to write code and verify it by naked eyes",
+];
+
+// Each word is its own span so the football can jolt the words it lands on.
+function Words({ text }: { text: string }) {
+  return text.split(" ").map((word, i, all) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: static text, order never changes
+    <Fragment key={i}>
+      <span className="w">{word}</span>
+      {i < all.length - 1 ? " " : null}
+    </Fragment>
+  ));
+}
 
 export function Hero() {
   return (
-    <header className="pb-18 pt-10">
-      <div className="mx-auto max-w-245 px-4 sm:px-7">
-        <div className="relative sm:rounded-[20px] sm:border-[1.5px] sm:border-dashed sm:border-line sm:p-3.5">
-          <div className="relative flex flex-col overflow-hidden rounded-[14px] bg-bg-raised">
-            <PitchSvg />
-            <div className="relative w-full px-6 py-8 sm:px-11 sm:pb-9.5 sm:pt-10">
-              <h1 className="mb-4.5 font-sans tracking-[-0.01em]">
-                <span className="block text-[20px] font-normal leading-[1.35] text-text-dim sm:text-[24px]">
-                  Hey there, I’m
-                </span>
-                <span className="block bg-linear-to-r from-sage to-slate-blue bg-clip-text text-[40px] font-medium leading-[1.2] text-transparent sm:text-[58px]">
-                  Yash Pandey.
-                </span>
-              </h1>
-              <p className="mb-7 max-w-180 text-[17px] leading-[1.55] text-text-dim">
-                I'm a software developer who loves building things and seeing
-                them come to life. I enjoy working across the stack, learning
-                new technologies, and digging deeper whenever I can.
-              </p>
-              <div className="mb-8.5 flex flex-wrap gap-x-6 gap-y-3.5 text-[12.5px] text-text-dim sm:gap-7">
-                <div>
-                  <span className="mr-1.5 text-slate-blue">loc</span>
-                  Bengaluru, IN
-                </div>
-                <div>
-                  <span className="mr-1.5 text-slate-blue">focus</span>
-                  Full-stack / Platform
-                </div>
-                <div>
-                  <span className="mr-1.5 text-slate-blue">status</span>
-                  Product Engineer @ SnowmountainAI
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3.5">
-                <a
-                  className="inline-block rounded-sm border border-sage bg-sage px-5 py-2.75 text-[13px] text-background no-underline transition-[border-color,color] duration-150 ease-in-out hover:bg-sage-hover"
-                  href="#experience"
-                >
-                  View work
-                </a>
-                <a
-                  className="inline-block rounded-sm border border-line px-5 py-2.75 text-[13px] text-text-dim no-underline transition-[border-color,color] duration-150 ease-in-out hover:border-text-faint hover:text-foreground"
-                  href="#contact"
-                >
-                  Get in touch →
-                </a>
-              </div>
+    <section className="panel" id="home" aria-label="Home">
+      <div className="hin">
+        <div className="who">
+          <Image
+            className="av"
+            src="/yp.svg"
+            alt="Illustrated portrait of Yash Pandey"
+            width={80}
+            height={80}
+            priority
+          />
+          <div>
+            <h2>Yash Pandey</h2>
+            <div className="meta">
+              <span className="role">
+                Founding Engineer at{" "}
+                <Image
+                  src="/qwikbuild.png"
+                  alt="QwikBuild"
+                  width={73}
+                  height={20}
+                />
+              </span>
             </div>
           </div>
         </div>
+        <h1 id="hl">
+          <Words text={LINES[0]} />
+          <br /> <Words text={LINES[1]} />
+        </h1>
+        <div className="cta">
+          <a className="btn pri" href="#work">
+            View Work{" "}
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+          <a className="btn sec" href="#contact">
+            Get in Touch
+          </a>
+        </div>
       </div>
-    </header>
+    </section>
   );
 }

@@ -3,60 +3,54 @@
 import { useState } from "react";
 
 export function About() {
+  // on mobile the copy is cut short behind "Read more"; on desktop it is all shown
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <section className="py-10 sm:py-18" id="about">
-      <div className="mx-auto max-w-245 px-7">
-        <p className="mb-5.5 flex items-center gap-2.5 text-xs tracking-[0.06em] text-slate-blue">
-          <span className="inline-block h-px w-4.5 bg-slate-blue" />
-          about me
+    <section className="sect" id="about" aria-label="About">
+      <div className="side">
+        <h2 className="label">about</h2>
+      </div>
+      <div>
+        <p className="big">
+          Hey, I&apos;m Yash, a software{" "}
+          <span data-perch="about">developer</span> based in Bengaluru, India.{" "}
+          <span>
+            I&apos;ve always been curious about why things work the way they do
+            and loved going down the rabbit hole.
+          </span>
         </p>
-        <div className="relative">
-          <div
-            className={`text-[15px] leading-[1.85] text-text-dim [&_p]:mb-4.5 [&_p]:last:mb-0 ${
-              expanded ? "" : "max-md:max-h-100 max-md:overflow-hidden"
-            }`}
+        <div className={expanded ? "cols open" : "cols"} id="about-more">
+          <p>
+            Back in the day when I was a kid having a Computer with Core 2 Duo
+            Processor, 2 GB of RAM, and plenty of limitations, getting things to
+            work wasn&apos;t always straightforward. What started as trying to
+            get games running
+            <span className="more">
+              {" "}
+              turned into hours of troubleshooting, exploring hardware,
+              reinstalling Windows, creating bootable USBs, and figuring out
+              what was happening under the hood. I realized I genuinely enjoyed
+              the process of breaking things down and making them work.
+            </span>
+          </p>
+          <p className="more">
+            Eventually, when I wrote my first program and saw it run, I had that
+            same feeling all over again:{" "}
+            <em>&quot;Oh, so that&apos;s how this works.&quot;</em> That
+            curiosity has stayed with me ever since, driving me to build web
+            applications, explore systems, and understand the fundamentals
+            behind the abstractions.
+          </p>
+          <button
+            type="button"
+            className="readmore"
+            aria-expanded={expanded}
+            aria-controls="about-more"
+            onClick={() => setExpanded(true)}
           >
-            <p>
-              Hey, I&apos;m Yash, a software developer based in Bengaluru, India.
-            </p>
-            <p>
-              I love solving real-world problems, or at least trying to. I’ve
-              always been curious about why things work the way they do and loved
-              going down the rabbit hole. I think that is what eventually pulled
-              me toward computer science.
-            </p>
-            <p>
-              One of the first programs I built was a simple marks calculator for
-              my mom, who used to manually calculate and maintain her students’
-              marks on paper. I wrote a small Python program in a Jupyter Notebook
-              to keep track of the marks and calculate the totals, and it made me
-              realize for the first time how programming could be a tool to solve
-              real problems.
-            </p>
-            <p>
-              Since then, I’ve been learning and working continuously, trying to
-              understand what happens beneath the abstractions—from building web
-              applications to learning more about systems and the fundamentals of
-              computer science.
-            </p>
-          </div>
-          {!expanded && (
-            <div className="absolute inset-x-0 bottom-0 flex justify-center md:hidden">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-22 bg-linear-to-t from-background from-35% to-transparent"
-              />
-              <button
-                type="button"
-                onClick={() => setExpanded(true)}
-                className="relative rounded-full border border-line bg-bg-raised px-4 py-1.5 text-[13px] text-foreground"
-              >
-                Read more
-              </button>
-            </div>
-          )}
+            Read more
+          </button>
         </div>
       </div>
     </section>

@@ -31,7 +31,7 @@ export function Hero() {
             priority
           />
           <div>
-            <h2>Yash Pandey</h2>
+            <h1>Yash Pandey</h1>
             <div className="meta">
               <span className="role">
                 Founding Engineer at{" "}
@@ -45,10 +45,10 @@ export function Hero() {
             </div>
           </div>
         </div>
-        <h1 id="hl">
+        <p id="hl">
           <Words text={LINES[0]} />
           <br /> <Words text={LINES[1]} />
-        </h1>
+        </p>
         <div className="cta">
           <a className="btn pri" href="#work">
             View Work{" "}

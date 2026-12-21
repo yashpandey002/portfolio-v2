@@ -58,7 +58,7 @@ a:focus-visible {
   border-radius: 4px;
 }
 
-h1,
+#hl,
 .h {
   margin: 0;
   font-size: clamp(30px, 3.47vw, 50px);
@@ -264,7 +264,7 @@ header.down {
   margin: 0 auto;
 }
 
-#home h1 {
+#hl {
   margin-top: 26px;
 }
 
@@ -281,7 +281,7 @@ header.down {
   display: block;
 }
 
-.who h2 {
+.who h1 {
   margin: 0;
   font-size: 32px;
   font-weight: 400;
@@ -385,7 +385,7 @@ header.down {
     padding: 0 22px;
     font-size: 16px;
   }
-  h1 br {
+  #hl br {
     display: none;
   }
   .who {
@@ -395,7 +395,7 @@ header.down {
     width: 64px;
     height: 64px;
   }
-  .who h2 {
+  .who h1 {
     font-size: 24px;
   }
   .meta {
@@ -414,7 +414,7 @@ header.down {
     width: 72px;
     height: 72px;
   }
-  .who h2 {
+  .who h1 {
     font-size: 21px;
   }
   .meta {

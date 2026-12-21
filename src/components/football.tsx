@@ -55,6 +55,10 @@ export function Football() {
     let blades: Blade[] = [];
     let stage = 0;
     let touched = false;
+    let score = 0; // goals scored this visit
+    let cheer = 0; // seconds left to show "GOAL!"
+    let resetIn = 0; // seconds until the ball is put back after a goal
+    let onEmailFor = 0; // seconds the ball has sat on the email box
     const b = { x: 0, y: 0, vx: 0, vy: 0, a: 0, on: -1 };
     const hitTimers = new WeakMap<HTMLElement, number>();
 
@@ -194,7 +198,81 @@ export function Football() {
       }
     }
 
+    // the goal in the bottom-left corner of the grass, in page coordinates:
+    // x0 is the back of the net at the ground, x1 the front post (the mouth),
+    // bar the height of the crossbar, ground the grass the ball rolls on
+    function goal() {
+      const w = Math.round(R * 5);
+      const h = R * 4.2;
+      const ground = docH - 18;
+      const x0 = 16;
+      return { x0, x1: x0 + w, back: x0 + w * 0.3, bar: ground - h, ground };
+    }
+
     function step(dt: number) {
+      const py = b.y;
+      move(dt);
+      // after a short rest on the email box the ball hops down to the grass by
+      // itself, where it waits to be kicked
+      if (b.on === EMAIL && stage === EMAIL) {
+        onEmailFor += dt;
+        if (onEmailFor > 2.5) {
+          stage = GRASS;
+          b.on = -1;
+          b.vy = -380;
+          b.vx = (Math.random() - 0.5) * 120;
+        }
+      } else {
+        onEmailFor = 0;
+      }
+      if (stage !== GRASS) return;
+      const g = goal();
+      // keep a rolling ball on screen
+      if (b.on === GRASS) {
+        if (b.x < R) {
+          b.x = R;
+          b.vx = Math.abs(b.vx) * 0.6;
+        } else if (b.x > W - R) {
+          b.x = W - R;
+          b.vx = -Math.abs(b.vx) * 0.6;
+        }
+      }
+      // a ball dropping onto the top of the goal bounces off it, out to the right
+      if (
+        b.vy > 0 &&
+        py + R <= g.bar + 1 &&
+        b.y + R >= g.bar &&
+        b.x > g.x0 &&
+        b.x < g.x1 + R * 0.3
+      ) {
+        b.y = g.bar - R;
+        b.vy = -b.vy * 0.5;
+        b.vx = Math.abs(b.vx) * 0.6 + 80;
+      }
+      const inside = b.x < g.x1 && b.y > g.bar + R * 0.3;
+      // the back of the net stops it
+      if (inside && b.x < g.x0 + R) {
+        b.x = g.x0 + R;
+        b.vx = Math.abs(b.vx) * 0.25;
+      }
+      if (resetIn > 0) {
+        resetIn -= dt;
+        if (resetIn <= 0) {
+          // put a fresh ball back in play
+          b.on = -1;
+          b.x = Math.min(W * 0.55, W - R * 2);
+          b.y = g.ground - R - 220;
+          b.vx = 0;
+          b.vy = 0;
+        }
+      } else if (inside && b.x + R * 0.4 < g.x1) {
+        score++;
+        cheer = 1.4;
+        resetIn = 1.2;
+      }
+    }
+
+    function move(dt: number) {
       const py = b.y;
       if (b.on > -1) {
         const p = plats.find((p) => p.i === b.on);
@@ -282,11 +360,22 @@ export function Football() {
         e.preventDefault();
         touched = true;
         if (b.on === EMAIL || stage === EMAIL) stage = GRASS;
+        if (resetIn > 0) return;
+        const grass = stage === GRASS && b.on === GRASS;
+        const max = grass ? 650 : 420;
         b.on = -1;
-        b.vy = -(900 + Math.random() * 140);
+        // on the grass the kick is lower and harder sideways, so it can be
+        // aimed along the ground at the goal: hit the ball's right side to send
+        // it left
+        b.vy = grass
+          ? -(600 + Math.random() * 100)
+          : -(900 + Math.random() * 140);
         b.vx = Math.max(
-          -420,
-          Math.min(420, (b.x - e.clientX) * 9 + (Math.random() - 0.5) * 120),
+          -max,
+          Math.min(
+            max,
+            (b.x - e.clientX) * (grass ? 15 : 9) + (Math.random() - 0.5) * 120,
+          ),
         );
       }
     }
@@ -369,6 +458,9 @@ export function Football() {
       cx.clearRect(0, 0, W, H);
       const sy = scrollY;
       const gy = docH - sy;
+      const showGoal = gy < H + R * 6;
+      const g = goal();
+      if (showGoal) drawNet(g, sy);
       if (gy < H + 40) {
         // grass at the very bottom of the page
         const onGrass =
@@ -398,7 +490,10 @@ export function Football() {
           cx.fill();
         }
         drawBall(cx, b.x, by);
-        if (!touched && (b.on === EMAIL || (phone.matches && b.on === GRASS))) {
+      }
+      if (showGoal) drawGoalFront(g, sy);
+      if (by > -R * 2 && by < H + R * 2) {
+        if (!touched && b.on === GRASS) {
           const bob = reduce ? 0 : Math.sin(t * 4) * 3;
           const lx = Math.max(34, Math.min(W - 34, b.x));
           cx.font = `600 13px ${fontFamily}`;
@@ -414,7 +509,96 @@ export function Football() {
           cx.stroke();
         }
       }
+      if (showGoal && stage === GRASS) drawGoalText(g, sy);
+      if (cheer > 0) cheer -= dt;
       raf = requestAnimationFrame(frame);
+    }
+
+    type Goal = ReturnType<typeof goal>;
+
+    // the net, drawn behind the ball
+    function drawNet(g: Goal, sy: number) {
+      if (!cx) return;
+      const bar = g.bar - sy;
+      const foot = docH - sy;
+      cx.save();
+      cx.beginPath();
+      cx.moveTo(g.x1, bar);
+      cx.lineTo(g.back, bar);
+      cx.lineTo(g.x0, foot);
+      cx.lineTo(g.x1, foot);
+      cx.closePath();
+      // a soft green glow that pulses to draw the eye
+      const pulse = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.6);
+      cx.fillStyle = `rgba(90,160,106,${(0.08 + pulse * 0.14).toFixed(3)})`;
+      cx.fill();
+      cx.clip();
+      cx.strokeStyle = "#a9a9a9";
+      cx.lineWidth = 1;
+      cx.beginPath();
+      for (let x = g.x0; x < g.x1; x += 8) {
+        cx.moveTo(x, bar);
+        cx.lineTo(x, foot);
+      }
+      for (let y = bar; y < foot; y += 8) {
+        cx.moveTo(g.x0, y);
+        cx.lineTo(g.x1, y);
+      }
+      cx.stroke();
+      cx.restore();
+      // back stay of the frame
+      cx.beginPath();
+      cx.moveTo(g.back, bar);
+      cx.lineTo(g.x0, foot);
+      cx.strokeStyle = "#161616";
+      cx.lineWidth = 3;
+      cx.lineCap = "round";
+      cx.stroke();
+    }
+
+    // the front post and crossbar, drawn over the ball so it sits in the goal
+    function drawGoalFront(g: Goal, sy: number) {
+      if (!cx) return;
+      const bar = g.bar - sy;
+      cx.beginPath();
+      cx.moveTo(g.x1, docH - sy);
+      cx.lineTo(g.x1, bar);
+      cx.lineTo(g.back, bar);
+      cx.strokeStyle = "#161616";
+      cx.lineWidth = 5;
+      cx.lineCap = "round";
+      cx.lineJoin = "round";
+      cx.stroke();
+    }
+
+    // "Try to score" with an arrow down to the goal, the score, and "GOAL!"
+    function drawGoalText(g: Goal, sy: number) {
+      if (!cx) return;
+      const bar = g.bar - sy;
+      const bob = reduce ? 0 : Math.sin(t * 3) * 3;
+      cx.textAlign = "left";
+      cx.textBaseline = "alphabetic";
+      if (cheer > 0) {
+        cx.font = `700 20px ${fontFamily}`;
+        cx.fillStyle = "#0a8a4a";
+        cx.fillText("GOAL!", g.x0, bar - 14 + bob);
+        return;
+      }
+      cx.font = `600 13px ${fontFamily}`;
+      cx.fillStyle = "#000";
+      const label = score > 0 ? `Try to score · ${score}` : "Try to score";
+      cx.fillText(label, g.x0, bar - 24 + bob);
+      const ax = (g.back + g.x1) / 2;
+      cx.beginPath();
+      cx.moveTo(ax, bar - 19 + bob);
+      cx.lineTo(ax, bar - 7 + bob);
+      cx.moveTo(ax - 4, bar - 11 + bob);
+      cx.lineTo(ax, bar - 7 + bob);
+      cx.lineTo(ax + 4, bar - 11 + bob);
+      cx.strokeStyle = "#000";
+      cx.lineWidth = 1.6;
+      cx.lineCap = "round";
+      cx.stroke();
     }
 
     const ro = new ResizeObserver(measure);

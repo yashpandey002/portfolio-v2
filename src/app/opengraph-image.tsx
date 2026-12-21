@@ -6,7 +6,7 @@ import { ImageResponse } from "next/og";
 // Same look as the hero: avatar, name, role and tagline on white.
 
 export const alt =
-  "Yash Pandey — Founding Engineer at QwikBuild. I architect features, instruct AI agents to write code and verify it by naked eyes.";
+  "Yash Pandey — Founding Engineer at QwikBuild. I architect features, instruct AI agents to write code and verify it hands-on.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -97,7 +97,7 @@ export default async function Image() {
         }}
       >
         <div>I architect features, instruct AI agents</div>
-        <div>to write code and verify it by naked eyes</div>
+        <div>to write code and verify it hands-on</div>
       </div>
       <div
         style={{

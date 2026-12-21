@@ -3,7 +3,7 @@ import { Fragment } from "react";
 
 const LINES = [
   "I architect features, instruct AI agents",
-  "to write code and verify it by naked eyes",
+  "to write code and verify it hands-on",
 ];
 
 // Each word is its own span so the football can jolt the words it lands on.

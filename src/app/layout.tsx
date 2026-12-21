@@ -12,7 +12,7 @@ const instrumentSans = Instrument_Sans({
 
 const title = "Yash Pandey — Founding Engineer at QwikBuild";
 const description =
-  "Yash Pandey, Founding Engineer at QwikBuild (Snowmountain AI), based in Bengaluru. I architect features, instruct AI agents to write code and verify it by naked eyes.";
+  "Yash Pandey, Founding Engineer at QwikBuild (Snowmountain AI), based in Bengaluru. I architect features, instruct AI agents to write code and verify it hands-on.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

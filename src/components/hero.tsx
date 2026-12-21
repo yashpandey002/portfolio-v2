@@ -38,8 +38,8 @@ export function Hero() {
                 <Image
                   src="/qwikbuild.png"
                   alt="QwikBuild"
-                  width={73}
-                  height={20}
+                  width={240}
+                  height={66}
                 />
               </span>
             </div>

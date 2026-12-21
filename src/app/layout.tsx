@@ -1,33 +1,65 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/site";
 
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-});
+const title = "Yash Pandey — Founding Engineer at QwikBuild";
+const description =
+  "Yash Pandey, Founding Engineer at QwikBuild (Snowmountain AI), based in Bengaluru. I architect features, instruct AI agents to write code and verify it by naked eyes.";
 
 export const metadata: Metadata = {
-  title: "Yash Pandey — Full-stack Developer",
-  description:
-    "A software developer who loves building things and seeing them come to life. Full-stack / platform engineer based in Bengaluru, currently Product Engineer at SnowmountainAI.",
+  metadataBase: new URL(SITE_URL),
+  title,
+  description,
+  applicationName: "Yash Pandey",
+  authors: [{ name: "Yash Pandey", url: SITE_URL }],
+  creator: "Yash Pandey",
+  keywords: [
+    "Yash Pandey",
+    "Founding Engineer",
+    "QwikBuild",
+    "Snowmountain AI",
+    "Software Engineer",
+    "Full-stack Developer",
+    "Bengaluru",
+    "Python",
+    "FastAPI",
+    "TypeScript",
+    "React",
+    "Next.js",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    siteName: "Yash Pandey",
+    title,
+    description,
+    locale: "en_IN",
+    firstName: "Yash",
+    lastName: "Pandey",
+    username: "pandeyyash",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    creator: "@pandeyyash_",
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${ibmPlexMono.variable} h-full scroll-smooth antialiased motion-reduce:scroll-auto`}
-    >
-      <body className="min-h-full bg-background font-mono text-foreground selection:bg-sage-dim selection:text-background">
+    <html lang="en" className={instrumentSans.variable}>
+      <body>
         {children}
         <Analytics />
       </body>
